@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظومة متابعة المصانع والمحاضر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --ink-2: #475569;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --navy: #0f2942;
+      --navy-2: #1b436b;
+      --accent: #0d9488;
+      --ok-bg: #ecfdf5;
+      --ok-fg: #047857;
+      --ok-line: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-fg: #b45309;
+      --warn-line: #fde68a;
+      --danger-bg: #fef2f2;
+      --danger-fg: #b91c1c;
+      --danger-line: #fecaca;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -12px rgba(15, 23, 42, 0.14);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+    }
+
+    * { box-sizing: border-box; font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 320px at 90% -8%, rgba(15, 41, 66, 0.07), transparent 60%),
+        radial-gradient(700px 280px at 10% 0%, rgba(13, 148, 136, 0.06), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      padding: 22px 18px 96px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1180px; margin: auto; }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .topbar::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #2dd4bf, #38bdf8, #f59e0b);
+    }
+    .eyebrow { font-size: 0.78rem; color: #99f6e4; font-weight: 600; margin-bottom: 4px; }
+    h1 { margin: 0; font-size: 1.42rem; font-weight: 700; }
+    .sub-light { color: rgba(255, 255, 255, 0.78); font-size: 0.9rem; margin-top: 3px; }
+    .sub { color: var(--muted); font-size: 0.87rem; }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 9px 13px;
+      outline: none;
+      transition: 0.16s ease;
+    }
+    button:focus, select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+    button { cursor: pointer; font-weight: 500; }
+    button:hover { background: var(--surface-2); border-color: #94a3b8; }
+
+    .topbar button {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    .topbar button:hover, .topbar button.active-mode {
+      background: #fff;
+      color: var(--navy);
+      border-color: #fff;
+      font-weight: 700;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
+    }
+    button.primary:hover { background: #0f766e; border-color: #0f766e; }
+
+    button.report-btn {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+      color: #0f766e;
+      font-weight: 600;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+    }
+    button.report-btn:hover { background: #ccfbf1; border-color: var(--accent); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      border-top: 3px solid var(--navy-2);
+    }
+    .stat.alert { border-top-color: #dc2626; }
+    .stat.teal { border-top-color: var(--accent); }
+    .stat .num { font-size: 1.55rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr auto;
+      gap: 10px;
+      background: var(--surface);
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+    .filters-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-2);
+    }
+    .chip.active { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 600; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); gap: 15px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #99f6e4; }
+    .card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.22); background: #fafffe; }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-title-wrap { display: flex; align-items: flex-start; gap: 10px; }
+    .select-box { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .code {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--navy-2);
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .link-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: #0f766e;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .b-danger { background: var(--danger-bg); color: var(--danger-fg); border-color: var(--danger-line); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-line); }
+    .b-ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-line); }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: var(--ink-2);
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+    }
+    .counters { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.83rem; font-variant-numeric: tabular-nums; }
+    .pill { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); padding: 5px 10px; border-radius: 8px; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .batch-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(760px, calc(100% - 24px));
+      background: var(--navy);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28);
+      z-index: 40;
+    }
+    .batch-bar button {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #fff;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+    }
+    .batch-bar button.primary { background: var(--accent); border-color: var(--accent); font-weight: 700; }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .drawer {
+      width: min(760px, 100%);
+      background: var(--bg);
+      height: 100%;
+      overflow: auto;
+      padding: 22px;
+      border-right: 1px solid var(--line);
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.18);
+    }
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow-sm);
+    }
+    .link-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: #0f172a;
+    }
+    .row { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .full { grid-column: 1 / -1; }
+
+    .report-paper {
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-md);
+      line-height: 1.7;
+    }
+    .report-header { border-bottom: 2px solid var(--navy); padding-bottom: 12px; margin-bottom: 14px; }
+    .report-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 9px; margin: 14px 0; }
+    .report-kpi { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font-variant-numeric: tabular-nums; }
+    .report-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+    .report-table th, .report-table td { border: 1px solid var(--line-strong); padding: 9px 10px; text-align: right; vertical-align: top; }
+    .report-table th { background: #eff6ff; color: var(--navy); font-weight: 700; }
+    .facility-section { margin-top: 22px; padding-top: 16px; border-top: 2px dashed var(--line-strong); }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+      z-index: 90;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container, .batch-bar, .drawer-backdrop:not(#reportDrawer), .toast { display: none !important; }
+      #reportDrawer { display: block !important; position: static; background: none; }
+      .drawer { width: 100%; max-width: none; border: none; padding: 0; overflow: visible; box-shadow: none; }
+      .no-print { display: none !important; }
+      .report-paper { border: none; padding: 0; box-shadow: none; }
+      .facility-section { break-inside: avoid; }
+    }
+    @media (max-width: 720px) { .toolbar, .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">REGULATORY &amp; CAPA WORKSPACE</div>
+      <h1>مركز متابعة المصانع والمحاضر</h1>
+      <div class="sub-light">سجل موحد للمصانع، الزيارات التفتيشية، ملاحظات CAPA، والتقارير الفردية والمجمعة</div>
+    </div>
+    <div class="actions">
+      <button id="selectModeBtn" onclick="toggleSelectMode()">☑ تقرير متعدد</button>
+      <button onclick="addFacility()">+ إضافة مصنع</button>
+      <button class="primary" onclick="openAddModal()">+ تسجيل محضر / استخراج</button>
+      <button onclick="startRealRegister()">بدء سجل فارغ للمصانع الحقيقية</button>
+      <button class="danger" onclick="deleteAllFacilities()">🗑 مسح المصانع والمحاضر</button>
+      <button onclick="exportJSON()">تنزيل نسخة احتياطية</button>
+      <button onclick="restoreAutoBackup()">استعادة آخر حفظ تلقائي</button>
+      <button onclick="document.getElementById('backupFile').click()">استعادة ملف JSON</button>
+      <input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)" />
+      <button onclick="resetDemo()">إعادة بيانات العرض</button>
+    </div>
+  </header>
+
+  <div class="box" style="border-right:4px solid var(--warn-fg);margin-bottom:14px;"><strong>تنبيه استخدام:</strong> بياناتك محفوظة محليًا في هذا المتصفح فقط. نزّل نسخة JSON احتياطية بانتظام، ولا تستخدم زر «إعادة بيانات العرض» بعد بدء إدخال السجل الحقيقي إلا بعد حفظ نسخة.</div>
+  <div class="stats" id="stats"></div>
+
+  <div class="toolbar">
+    <input id="searchInput" type="search" placeholder="ابحث باسم المصنع، الكود، رقم المحضر، أو ملاحظة CAPA..." oninput="render()" />
+    <select id="zoneFilter" onchange="render()">
+      <option value="">كل المناطق الصناعية</option>
+    </select>
+    <button onclick="clearFilters()">مسح الفلاتر</button>
+  </div>
+
+  <div class="filters-row">
+    <div class="filters">
+      <button class="chip active" data-filter="all" onclick="setFilter('all', this)">الكل</button>
+      <button class="chip" data-filter="overdue" onclick="setFilter('overdue', this)">ملاحظات متأخرة</button>
+      <button class="chip" data-filter="open" onclick="setFilter('open', this)">لديها CAPA مفتوحة</button>
+      <button class="chip" data-filter="month" onclick="setFilter('month', this)">زيارات آخر 30 يومًا</button>
+    </div>
+    <div class="actions" id="quickBatchActions" style="display:none;">
+      <button onclick="selectVisible()">تحديد الظاهر</button>
+      <button onclick="selectOverdueOnly()">تحديد المتأخرة</button>
+      <button onclick="clearSelection()">إلغاء التحديد</button>
+    </div>
+  </div>
+
+  <div class="grid" id="cardsGrid"></div>
+</div>
+
+<div class="batch-bar" id="batchBar">
+  <div>تم تحديد <strong id="selectedCount">0</strong> مصنع للتقرير المجمّع</div>
+  <div class="actions">
+    <button class="primary" onclick="openBatchReport()">📄 توليد التقرير المجمّع</button>
+    <button onclick="clearSelection()">إلغاء</button>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="detailDrawer" onclick="if(event.target===this)closeDrawer('detailDrawer')">
+  <div class="drawer" id="detailContent"></div>
+</div>
+
+<div class="drawer-backdrop" id="reportDrawer" onclick="if(event.target===this)closeDrawer('reportDrawer')">
+  <div class="drawer" id="reportContent"></div>
+</div>
+
+<div class="drawer-backdrop" id="addDrawer" onclick="if(event.target===this)closeDrawer('addDrawer')">
+  <div class="drawer">
+    <div class="row" style="margin-bottom:14px;">
+      <h2 style="margin:0;font-size:1.18rem;">تسجيل محضر جديد واستخراج تلقائي</h2>
+      <button onclick="closeDrawer('addDrawer')">إغلاق</button>
+    </div>
+
+    <div class="box">
+      <label class="sub" style="display:block;margin-bottom:6px;font-weight:600;color:var(--ink);">ارفع ملف المحضر (TXT أو PDF)</label>
+      <input type="file" id="docFile" accept=".txt,.pdf,text/plain,application/pdf" onchange="extractFromDocument(this)" style="width:100%;" />
+      <div class="sub" id="extractStatus" style="margin-top:6px;">يستخرج رقم المحضر والتاريخ والملخص والملاحظة تلقائيًا ثم يتيح لك المراجعة قبل الحفظ.</div>
+      <textarea id="rawPreview" rows="3" placeholder="معاينة النص المستخرج من الملف (تقدر تعدّل قبل الحفظ)..." style="width:100%;margin-top:8px;font-size:0.84rem;display:none;"></textarea>
+      <hr style="margin:14px 0;border:0;border-top:1px solid var(--line);" />
+      <label class="sub" style="display:block;margin-bottom:6px;font-weight:600;color:var(--ink);">رفع خطة الإجراءات التصحيحية التي أرسلها المصنع (TXT أو PDF نصي)</label>
+      <input type="file" id="capaPlanFile" accept=".txt,.pdf,text/plain,application/pdf" onchange="extractCapaPlan(this)" style="width:100%;" />
+      <div class="sub" id="capaPlanStatus" style="margin-top:6px;">سيتم حفظ الخطة مع هذا المحضر وربطها بالملاحظات المسجلة تحته. راجع النص المستخرج قبل الحفظ.</div>
+      <textarea id="capaPlanPreview" rows="5" placeholder="النص المستخرج من خطة المصنع سيظهر هنا للمراجعة والتعديل..." style="width:100%;margin-top:8px;font-size:0.84rem;"></textarea>
+    </div>
+
+    <form onsubmit="saveInspection(event)" class="form-grid box">
+      <div class="full">
+        <label class="sub">المصنع</label>
+        <select id="fFacility" required style="width:100%;margin-top:4px;" onchange="refreshPrevInspectionOptions()"></select>
+      </div>
+
+      <div class="full link-box">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="fLinkPrev" checked onchange="togglePrevSelect()" />
+          ربط تلقائي بالمحضر السابق لنفس المصنع (متابعة)
+        </label>
+        <select id="fPrevInspection" style="width:100%;margin-top:8px;"></select>
+        <div class="sub" id="prevOpenHint" style="margin-top:6px;"></div>
+      </div>
+
+      <div>
+        <label class="sub">رقم المحضر</label>
+        <input id="fReportNo" required placeholder="INSP-2026-125" style="width:100%;margin-top:4px;" />
+      </div>
+      <div>
+        <label class="sub">تاريخ التفتيش</label>
+        <input id="fDate" type="date" required style="width:100%;margin-top:4px;" />
+      </div>
+      <div>
+        <label class="sub">نوع التفتيش</label>
+        <select id="fType" style="width:100%;margin-top:4px;">
+          <option value="Follow-up">متابعة (Follow-up)</option>
+          <option value="Routine">دوري (Routine)</option>
+          <option value="Complaint">شكوى (Complaint)</option>
+        </select>
+      </div>
+      <div>
+        <label class="sub">مسار / اسم ملف الأرشيف</label>
+        <input id="fPath" placeholder="Archive/2026/Zone/INSP-2026-125.pdf" style="width:100%;margin-top:4px;" />
+      </div>
+      <div class="full">
+        <label class="sub">ملخص النتيجة</label>
+        <input id="fSummary" placeholder="تمت مراجعة السجلات وتأهيل الملاحظات السابقة..." style="width:100%;margin-top:4px;" />
+      </div>
+      <div class="full">
+        <label class="sub">الملاحظات / المخالفات المستخرجة (كل ملاحظة في سطر مستقل)</label>
+        <textarea id="fCapaList" rows="5" placeholder="سيحاول البرنامج استخراج عدة ملاحظات من المحضر؛ راجع النص وعدّل كل سطر قبل الحفظ." style="width:100%;margin-top:4px;"></textarea>
+        <div class="sub">يمكنك تعديل القائمة يدويًا. سيُنشأ سجل CAPA منفصل لكل سطر غير فارغ. الاستخراج آلي أولي وليس حكمًا تفتيشيًا نهائيًا.</div>
+      </div>
+      <div class="full">
+        <label class="sub">ملاحظة CAPA واحدة (اختياري – تُستخدم إذا لم توجد قائمة)</label>
+        <input id="fCapaTitle" placeholder="مثال: تحديث سجل معايرة الميزان" style="width:100%;margin-top:4px;" />
+      </div>
+      <div>
+        <label class="sub">شدة الملاحظة</label>
+        <select id="fSeverity" style="width:100%;margin-top:4px;">
+          <option value="Minor">Minor</option>
+          <option value="Major">Major</option>
+          <option value="Critical">Critical</option>
+        </select>
+      </div>
+      <div>
+        <label class="sub">موعد الاستحقاق</label>
+        <input id="fDueDate" type="date" style="width:100%;margin-top:4px;" />
+      </div>
+      <div class="full" style="margin-top:6px;">
+        <button type="submit" class="primary" style="width:100%;">حفظ وربط بالمحضر السابق</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "factory_inspector_demo_v1";
+const TODAY = "2026-12-18";
+
+const SEED_DATA = {
+  facilities: [],
+  inspections: [],
+  capas: []
+};
+
+let db = loadDB();
+let activeFilter = "all";
+let selectMode = false;
+let selectedIds = new Set();
+let currentReportText = "";
+let currentReportFilename = "";
+let currentVisibleFacilities = [];
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : structuredClone(SEED_DATA);
+  } catch {
+    return structuredClone(SEED_DATA);
+  }
+}
+const AUTO_BACKUP_KEY = STORAGE_KEY + "_last_safe_copy";
+function saveDB() {
+  try {
+    const previous = localStorage.getItem(STORAGE_KEY);
+    if (previous) localStorage.setItem(AUTO_BACKUP_KEY, previous);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  } catch (err) {
+    alert("تعذر حفظ البيانات في المتصفح. نزّل نسخة JSON فورًا، وقد يكون التخزين ممتلئًا.");
+    throw err;
+  }
+}
+function restoreAutoBackup() {
+  const raw = localStorage.getItem(AUTO_BACKUP_KEY);
+  if (!raw) { alert("لا توجد نسخة حفظ تلقائي سابقة على هذا المتصفح."); return; }
+  if (!confirm("سيتم استبدال السجل الحالي بآخر نسخة محفوظة تلقائيًا. نزّل نسخة من الحالية أولًا. متابعة؟")) return;
+  try { db = JSON.parse(raw); saveDB(); render(); showToast("تم استرجاع آخر نسخة تلقائية"); }
+  catch { alert("النسخة التلقائية غير صالحة أو تعذر استعادتها."); }
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => { t.style.display = "none"; }, 2400);
+}
+
+function getInspectionReportNo(id) {
+  return db.inspections.find(i => i.id === id)?.report_no || null;
+}
+
+function enrichFacility(f) {
+  const insps = db.inspections
+    .filter(i => i.facility_id === f.id)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const inspIds = new Set(insps.map(i => i.id));
+  const capas = db.capas.filter(c => inspIds.has(c.inspection_id));
+  const openCapas = capas.filter(c => c.status !== "Closed");
+  const overdueCapas = openCapas.filter(c => c.due_date < TODAY);
+  const lastInsp = insps[0] || null;
+  const daysSince = lastInsp ? Math.floor((new Date(TODAY) - new Date(lastInsp.date)) / 86400000) : 9999;
+
+  let statusLabel = "مستقر", statusClass = "b-ok";
+  if (overdueCapas.length > 0) {
+    statusLabel = "متابعة عاجلة"; statusClass = "b-danger";
+  } else if (openCapas.length > 0) {
+    statusLabel = "قيد المتابعة"; statusClass = "b-warn";
+  }
+  return { ...f, insps, capas, openCapas, overdueCapas, lastInsp, daysSince, statusLabel, statusClass };
+}
+
+function toggleSelectMode() {
+  selectMode = !selectMode;
+  document.getElementById("selectModeBtn").classList.toggle("active-mode", selectMode);
+  document.getElementById("quickBatchActions").style.display = selectMode ? "flex" : "none";
+  if (!selectMode) clearSelection();
+  updateBatchBar();
+  render();
+}
+function toggleFacilitySelection(id) {
+  if (selectedIds.has(id)) selectedIds.delete(id);
+  else selectedIds.add(id);
+  updateBatchBar();
+  render();
+}
+function selectVisible() {
+  currentVisibleFacilities.forEach(x => selectedIds.add(x.id));
+  updateBatchBar();
+  render();
+}
+function selectOverdueOnly() {
+  selectedIds.clear();
+  db.facilities.map(enrichFacility).filter(x => x.overdueCapas.length > 0).forEach(x => selectedIds.add(x.id));
+  updateBatchBar();
+  render();
+}
+function clearSelection() {
+  selectedIds.clear();
+  updateBatchBar();
+  render();
+}
+function updateBatchBar() {
+  const bar = document.getElementById("batchBar");
+  document.getElementById("selectedCount").textContent = selectedIds.size;
+  bar.style.display = selectedIds.size > 0 ? "flex" : "none";
+}
+
+function populateZones() {
+  const sel = document.getElementById("zoneFilter");
+  const current = sel.value;
+  const zones = [...new Set(db.facilities.map(f => f.zone))];
+  sel.innerHTML = `<option value="">كل المناطق الصناعية</option>` + zones.map(z => `<option value="${z}">${z}</option>`).join("");
+  sel.value = current;
+}
+function setFilter(filter, btn) {
+  activeFilter = filter;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+}
+function clearFilters() {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("zoneFilter").value = "";
+  activeFilter = "all";
+  document.querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("active", i === 0));
+  render();
+}
+
+function render() {
+  populateZones();
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const zone = document.getElementById("zoneFilter").value;
+  const enriched = db.facilities.map(enrichFacility);
+
+  const totalOpen = enriched.reduce((s, x) => s + x.openCapas.length, 0);
+  const totalOverdue = enriched.reduce((s, x) => s + x.overdueCapas.length, 0);
+  document.getElementById("stats").innerHTML = `
+    <div class="stat teal"><div class="sub">إجمالي المصانع</div><div class="num">${enriched.length}</div></div>
+    <div class="stat"><div class="sub">إجمالي المحاضر</div><div class="num">${db.inspections.length}</div></div>
+    <div class="stat"><div class="sub">CAPA مفتوحة</div><div class="num">${totalOpen}</div></div>
+    <div class="stat alert"><div class="sub">ملاحظات متأخرة</div><div class="num" style="color:var(--danger-fg)">${totalOverdue}</div></div>
+  `;
+
+  currentVisibleFacilities = enriched.filter(x => {
+    if (zone && x.zone !== zone) return false;
+    if (activeFilter === "overdue" && x.overdueCapas.length === 0) return false;
+    if (activeFilter === "open" && x.openCapas.length === 0) return false;
+    if (activeFilter === "month" && x.daysSince > 30) return false;
+    if (!q) return true;
+    const hay = [
+      x.code, x.name, x.zone, x.activity,
+      ...x.insps.map(i => `${i.report_no} ${i.summary}`),
+      ...x.capas.map(c => `${c.title} ${c.severity}`)
+    ].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+
+  document.getElementById("cardsGrid").innerHTML = currentVisibleFacilities.map(x => {
+    const isChecked = selectedIds.has(x.id);
+    const parentNo = x.lastInsp?.parent_inspection_id ? getInspectionReportNo(x.lastInsp.parent_inspection_id) : null;
+    return `
+      <div class="card ${isChecked ? 'selected' : ''}" onclick="${selectMode ? `toggleFacilitySelection(${x.id})` : `openDetail(${x.id})`}">
+        <div class="card-top">
+          <div class="card-title-wrap">
+            ${selectMode ? `<input type="checkbox" class="select-box" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation();toggleFacilitySelection(${x.id})" />` : ""}
+            <div>
+              <span class="code">${x.code}</span>
+              <h3 style="margin:7px 0 2px;font-size:1.08rem;font-weight:700;">${x.name}</h3>
+              <div class="sub">${x.zone} · ${x.activity}</div>
+              ${parentNo ? `<span class="link-pill">متابعة للمحضر: ${parentNo}</span>` : ""}
+            </div>
+          </div>
+          <span class="badge ${x.statusClass}">${x.statusLabel}</span>
+        </div>
+        <div class="meta">
+          <div>آخر زيارة: <strong>${x.lastInsp ? x.lastInsp.date : "—"}</strong></div>
+          <div>إجمالي الزيارات: <strong>${x.insps.length}</strong></div>
+        </div>
+        <div class="counters">
+          <span class="pill">CAPA مفتوحة: <strong>${x.openCapas.length}</strong></span>
+          <span class="pill">متأخرة: <strong style="color:${x.overdueCapas.length ? 'var(--danger-fg)' : 'inherit'}">${x.overdueCapas.length}</strong></span>
+        </div>
+        <div class="card-footer" onclick="event.stopPropagation()">
+          <span class="sub">الرخصة: <strong>${x.license}</strong></span>
+          <button class="report-btn" onclick="openReport(${x.id})">📄 تقرير المصنع</button>
+          <button class="danger" onclick="deleteFacility(${x.id})">🗑 مسح المصنع</button>
+        </div>
+      </div>
+    `;
+  }).join("") || `<div class="box">لا توجد نتائج مطابقة للبحث أو الفلتر الحالي.</div>`;
+}
+
+function buildFacilityPlainText(x) {
+  return [
+    `مصنع: ${x.name} (${x.code}) | المنطقة: ${x.zone} | الرخصة: ${x.license} | الموقف: ${x.statusLabel}`,
+    `إجمالي الزيارات: ${x.insps.length} | آخر زيارة: ${x.lastInsp ? x.lastInsp.date : "—"} | CAPA مفتوحة: ${x.openCapas.length} | متأخرة: ${x.overdueCapas.length}`,
+    `الزيارات: ` + (x.insps.length ? x.insps.map(i => {
+      const p = i.parent_inspection_id ? ` [تابع لـ ${getInspectionReportNo(i.parent_inspection_id)}]` : "";
+      return `[${i.date}] ${i.report_no}${p} (${i.type}): ${i.summary || "—"}`;
+    }).join(" ; ") : "لا توجد"),
+    `CAPA: ` + (x.capas.length ? x.capas.map(c => `[${c.severity}] ${c.title} (${c.status}, استحقاق ${c.due_date})`).join(" ; ") : "لا توجد")
+  ].join("\n");
+}
+
+function renderReportShell(title, subtitle, kpisHtml, bodyHtml, plainText, filename) {
+  currentReportText = plainText;
+  currentReportFilename = filename;
+  document.getElementById("reportContent").innerHTML = `
+    <div class="row no-print" style="margin-bottom:12px;">
+      <div class="actions">
+        <button class="primary" onclick="copyReport()">نسخ التقرير</button>
+        <button onclick="downloadReportTxt()">تنزيل TXT</button>
+        <button onclick="window.print()">طباعة / PDF</button>
+      </div>
+      <button onclick="closeDrawer('reportDrawer')">إغلاق</button>
+    </div>
+    <div class="report-paper">
+      <div class="report-header row">
+        <div>
+          <h3 style="margin:0;font-size:1.25rem;">${title}</h3>
+          <div class="sub">${subtitle}</div>
+        </div>
+      </div>
+      <div class="report-kpis">${kpisHtml}</div>
+      ${bodyHtml}
+    </div>
+  `;
+  document.getElementById("reportDrawer").style.display = "flex";
+}
+
+function openReport(facilityId) {
+  const x = enrichFacility(db.facilities.find(f => f.id === facilityId));
+  const visitsRows = x.insps.length
+    ? x.insps.map(i => {
+        const parentNo = i.parent_inspection_id ? getInspectionReportNo(i.parent_inspection_id) : null;
+        return `<tr><td>${i.date}</td><td><strong>${i.report_no}</strong>${parentNo ? `<br><small class="sub">تابع لـ ${parentNo}</small>` : ""}</td><td>${i.type}</td><td>${i.summary || "—"}<br><small class="sub">${i.pdf_path || ""}</small></td></tr>`;
+      }).join("")
+    : `<tr><td colspan="4">لا توجد زيارات مسجلة.</td></tr>`;
+  const capaRows = x.capas.length
+    ? x.capas.map(c => {
+        const overdue = c.status !== "Closed" && c.due_date < TODAY;
+        return `<tr><td><strong>${c.severity}</strong></td><td>${c.title}</td><td>${c.due_date}</td><td>${c.status}${overdue ? ' <strong style="color:var(--danger-fg);">(متأخر)</strong>' : ""}</td></tr>`;
+      }).join("")
+    : `<tr><td colspan="4">لا توجد ملاحظات مسجلة.</td></tr>`;
+
+  const kpisHtml = `
+    <div class="report-kpi"><div class="sub">إجمالي الزيارات</div><div style="font-size:1.3rem;font-weight:700;">${x.insps.length}</div></div>
+    <div class="report-kpi"><div class="sub">آخر زيارة</div><div style="font-size:1.05rem;font-weight:700;">${x.lastInsp ? x.lastInsp.date : "—"}</div></div>
+    <div class="report-kpi"><div class="sub">CAPA مفتوحة</div><div style="font-size:1.3rem;font-weight:700;">${x.openCapas.length}</div></div>
+    <div class="report-kpi"><div class="sub">ملاحظات متأخرة</div><div style="font-size:1.3rem;font-weight:700;color:var(--danger-fg);">${x.overdueCapas.length}</div></div>
+  `;
+  const bodyHtml = `
+    <div class="sub" style="color:var(--ink-2);margin-bottom:10px;">
+      النشاط: <strong>${x.activity}</strong> · الرخصة: <strong>${x.license}</strong> · المسؤول: <strong>${x.contact}</strong> (${x.phone})
+    </div>
+    <h4 style="margin:14px 0 6px;">الزيارات والمحاضر</h4>
+    <table class="report-table"><thead><tr><th>التاريخ</th><th>رقم المحضر</th><th>النوع</th><th>الملخص والأرشيف</th></tr></thead><tbody>${visitsRows}</tbody></table>
+    <h4 style="margin:14px 0 6px;">الملاحظات والمتابعة (CAPA)</h4>
+    <table class="report-table"><thead><tr><th>الشدة</th><th>الملاحظة</th><th>الاستحقاق</th><th>الحالة</th></tr></thead><tbody>${capaRows}</tbody></table>
+  `;
+  const plain = `تقرير متابعة مصنع: ${x.name} (${x.code})\nالتاريخ: ${TODAY}\n` + buildFacilityPlainText(x);
+  renderReportShell(`تقرير متابعة: ${x.name}`, `كود: ${x.code} · المنطقة: ${x.zone} · تاريخ التقرير: ${TODAY}`, kpisHtml, bodyHtml, plain, `report_${x.code}_${TODAY}.txt`);
+}
+
+function openBatchReport() {
+  const items = db.facilities.filter(f => selectedIds.has(f.id)).map(enrichFacility);
+  if (!items.length) return;
+  const totalVisits = items.reduce((s, x) => s + x.insps.length, 0);
+  const totalOpen = items.reduce((s, x) => s + x.openCapas.length, 0);
+  const totalOverdue = items.reduce((s, x) => s + x.overdueCapas.length, 0);
+
+  const kpisHtml = `
+    <div class="report-kpi"><div class="sub">مصانع التقرير</div><div style="font-size:1.3rem;font-weight:700;">${items.length}</div></div>
+    <div class="report-kpi"><div class="sub">إجمالي الزيارات</div><div style="font-size:1.3rem;font-weight:700;">${totalVisits}</div></div>
+    <div class="report-kpi"><div class="sub">CAPA مفتوحة</div><div style="font-size:1.3rem;font-weight:700;">${totalOpen}</div></div>
+    <div class="report-kpi"><div class="sub">متأخرة</div><div style="font-size:1.3rem;font-weight:700;color:var(--danger-fg);">${totalOverdue}</div></div>
+  `;
+
+  const summaryTable = `
+    <h4 style="margin:12px 0 6px;">جدول مقارنة سريع</h4>
+    <table class="report-table">
+      <thead><tr><th>الكود</th><th>المصنع</th><th>المنطقة</th><th>الزيارات</th><th>آخر زيارة</th><th>مفتوح</th><th>متأخر</th></tr></thead>
+      <tbody>
+        ${items.map(x => `<tr><td>${x.code}</td><td><strong>${x.name}</strong></td><td>${x.zone}</td><td>${x.insps.length}</td><td>${x.lastInsp ? x.lastInsp.date : "—"}</td><td>${x.openCapas.length}</td><td style="color:${x.overdueCapas.length ? 'var(--danger-fg)' : 'inherit'};font-weight:700;">${x.overdueCapas.length}</td></tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+
+  const sectionsHtml = items.map((x, idx) => `
+    <div class="facility-section">
+      <div class="row">
+        <div><span class="code">${x.code}</span> <strong style="font-size:1.08rem;">${idx + 1}. ${x.name}</strong> <span class="sub">(${x.zone})</span></div>
+        <span class="badge ${x.statusClass}">${x.statusLabel}</span>
+      </div>
+      <div class="sub" style="margin:6px 0;">إجمالي الزيارات: <strong>${x.insps.length}</strong> · آخر محضر: <strong>${x.lastInsp ? x.lastInsp.report_no : "—"}</strong></div>
+      <table class="report-table">
+        <thead><tr><th>التاريخ</th><th>المحضر</th><th>النوع</th><th>الملخص</th></tr></thead>
+        <tbody>${x.insps.length ? x.insps.map(i => `<tr><td>${i.date}</td><td>${i.report_no}</td><td>${i.type}</td><td>${i.summary || "—"}</td></tr>`).join("") : `<tr><td colspan="4">لا توجد زيارات.</td></tr>`}</tbody>
+      </table>
+    </div>
+  `).join("");
+
+  const plain = [
+    `تقرير مجمّع لعدد (${items.length}) مصنع — تاريخ: ${TODAY}`,
+    `إجمالي الزيارات: ${totalVisits} | CAPA مفتوحة: ${totalOpen} | متأخرة: ${totalOverdue}`,
+    `========================================`,
+    ...items.map((x, i) => `${i + 1}) ${buildFacilityPlainText(x)}`)
+  ].join("\n\n");
+
+  renderReportShell(`تقرير مجمّع (${items.length} مصانع)`, `تاريخ التقرير: ${TODAY}`, kpisHtml, summaryTable + sectionsHtml, plain, `batch_report_${items.length}_facilities_${TODAY}.txt`);
+}
+
+async function copyReport() {
+  try { await navigator.clipboard.writeText(currentReportText); showToast("تم نسخ التقرير"); }
+  catch { showToast("تعذر النسخ التلقائي، استخدم تنزيل TXT"); }
+}
+function downloadReportTxt() {
+  const blob = new Blob([currentReportText], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = currentReportFilename || `report_${TODAY}.txt`;
+  a.click();
+  showToast("تم تنزيل التقرير TXT");
+}
+
+function openDetail(facilityId) {
+  const x = enrichFacility(db.facilities.find(f => f.id === facilityId));
+  const capasHtml = x.capas.map(c => {
+    const isOverdue = c.status !== "Closed" && c.due_date < TODAY;
+    const srcNo = getInspectionReportNo(c.inspection_id);
+    return `
+      <div class="box">
+        <div class="row">
+          <strong>[${c.severity}] ${c.title}</strong>
+          <button onclick="toggleCapa(${c.id})">${c.status === "Closed" ? "إعادة فتح" : "تحقق وإغلاق"}</button>
+        </div>
+        ${c.verification_note ? `<div style="margin-top:8px;"><strong>دليل التحقق/الإغلاق:</strong> ${c.verification_note}</div>` : `<div class="sub" style="margin-top:6px;color:var(--warn-fg);">لم يُسجل دليل تحقق بعد.</div>`}
+        ${c.factory_plan_text ? `<div style="margin-top:8px;"><strong>خطة المصنع (${c.factory_plan_filename || "ملف مرفوع"}):</strong><div style="white-space:pre-wrap;margin-top:4px;">${c.factory_plan_text}</div></div>` : ""}
+        <div class="sub" style="margin-top:6px;">
+          محضر: <strong>${srcNo || "—"}</strong> · الحالة: <strong>${c.status}</strong> · الاستحقاق: <strong>${c.due_date}</strong>
+          ${isOverdue ? ' · <span style="color:var(--danger-fg);font-weight:700;">متأخر</span>' : ""}
+        </div>
+      </div>
+    `;
+  }).join("") || `<div class="sub">لا توجد ملاحظات مسجلة.</div>`;
+
+  const inspsHtml = x.insps.map(i => {
+    const parentNo = i.parent_inspection_id ? getInspectionReportNo(i.parent_inspection_id) : null;
+    return `
+      <div class="box">
+        <div class="row"><strong>${i.report_no}</strong><span class="code">${i.date} · ${i.type}</span></div>
+        ${parentNo ? `<div class="link-pill">متابعة للمحضر السابق: ${parentNo}</div>` : ""}
+        <div style="margin-top:6px;font-size:0.92rem;">${i.summary || ""}</div>
+        <div class="sub" style="margin-top:6px;">ملف الأرشيف: ${i.pdf_path || "غير محدد"}</div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("detailContent").innerHTML = `
+    <div class="row" style="margin-bottom:12px;">
+      <div><span class="code">${x.code}</span><h2 style="margin:6px 0 0;">${x.name}</h2></div>
+      <div class="actions">
+        <button class="report-btn" onclick="closeDrawer('detailDrawer');openReport(${x.id})">📄 تقرير جاهز</button>
+        <button onclick="closeDrawer('detailDrawer')">إغلاق</button>
+      </div>
+    </div>
+    <div class="box sub" style="color:var(--ink-2);">
+      المنطقة: <strong>${x.zone}</strong> · النشاط: <strong>${x.activity}</strong> · الرخصة: <strong>${x.license}</strong> · إجمالي الزيارات: <strong>${x.insps.length}</strong><br/>
+      التواصل: ${x.contact} (${x.phone})
+    </div>
+    <h3 style="margin:14px 0 8px;">الملاحظات والمتابعة (CAPA)</h3>
+    ${capasHtml}
+    <h3 style="margin:14px 0 8px;">سجل المحاضر</h3>
+    ${inspsHtml}
+  `;
+  document.getElementById("detailDrawer").style.display = "flex";
+}
+
+function toggleCapa(capaId) {
+  const c = db.capas.find(item => item.id === capaId);
+  if (!c) return;
+  if (c.status === "Closed") {
+    if (!confirm("إعادة فتح الملاحظة؟")) return;
+    c.status = "Open"; c.closed_at = ""; c.verification_note = "";
+  } else {
+    const evidence = prompt("اكتب دليل التحقق من تنفيذ الإجراء التصحيحي (مثال: مراجعة السجل رقم… بتاريخ… أو إعادة تفتيش/اختبار). لن تُغلق الملاحظة دون إدخال دليل:");
+    if (!evidence || evidence.trim().length < 5) { alert("لم يتم الإغلاق. يلزم تسجيل دليل تحقق واضح."); return; }
+    c.status = "Closed"; c.verification_note = evidence.trim(); c.closed_at = TODAY;
+  }
+  saveDB();
+  render();
+  const facId = db.inspections.find(i => i.id === c.inspection_id)?.facility_id;
+  if (facId) openDetail(facId);
+}
+
+function openAddModal() {
+  const sel = document.getElementById("fFacility");
+  sel.innerHTML = db.facilities.map(f => `<option value="${f.id}">${f.code} — ${f.name} (${f.zone})</option>`).join("");
+  document.getElementById("fDate").value = TODAY;
+  document.getElementById("fDueDate").value = "2027-01-15";
+  document.getElementById("fLinkPrev").checked = true;
+  document.getElementById("rawPreview").style.display = "none";
+  document.getElementById("rawPreview").value = "";
+  document.getElementById("extractStatus").textContent = "يستخرج رقم المحضر والتاريخ والملخص والملاحظة تلقائيًا ثم يتيح لك المراجعة قبل الحفظ.";
+  refreshPrevInspectionOptions();
+  document.getElementById("addDrawer").style.display = "flex";
+}
+
+function refreshPrevInspectionOptions() {
+  const facId = Number(document.getElementById("fFacility").value);
+  const prevSel = document.getElementById("fPrevInspection");
+  const hint = document.getElementById("prevOpenHint");
+  const insps = db.inspections.filter(i => i.facility_id === facId).sort((a, b) => b.date.localeCompare(a.date));
+
+  if (!insps.length) {
+    prevSel.innerHTML = `<option value="">لا يوجد محضر سابق لهذا المصنع</option>`;
+    hint.textContent = "سيتم حفظ هذا المحضر كبداية للسجل.";
+    return;
+  }
+  prevSel.innerHTML = insps.map(i => `<option value="${i.id}">${i.report_no} — ${i.date} (${i.type})</option>`).join("");
+  const latest = insps[0];
+  const openCount = db.capas.filter(c => c.inspection_id === latest.id && c.status !== "Closed").length;
+  hint.textContent = `أحدث محضر: ${latest.report_no} (${latest.date}) · ملاحظات مفتوحة عليه: ${openCount}`;
+  togglePrevSelect();
+}
+
+function togglePrevSelect() {
+  const checked = document.getElementById("fLinkPrev").checked;
+  document.getElementById("fPrevInspection").disabled = !checked;
+}
+
+async function extractFromDocument(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const statusEl = document.getElementById("extractStatus");
+  const previewEl = document.getElementById("rawPreview");
+  statusEl.textContent = `جاري قراءة الملف (${file.name})...`;
+
+  let text = "";
+  try {
+    if (file.name.toLowerCase().endsWith(".txt") || file.type === "text/plain") {
+      text = await file.text();
+    } else if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        const pages = [];
+        for (let p = 1; p <= Math.min(pdf.numPages, 8); p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          pages.push(content.items.map(it => it.str).join(" "));
+        }
+        text = pages.join("\n");
+      }
+    }
+  } catch (err) {
+    text = "";
+  }
+
+  previewEl.style.display = "block";
+  previewEl.value = text || `لم يُعثر على نص مباشر داخل ${file.name} (قد يكون PDF مصوّر أو بدون نت) — راجع الحقول يدويًا.`;
+
+  // مطابقة المصنع من النص أو اسم الملف
+  const combined = `${file.name} ${text}`.toLowerCase();
+  const matchedFac = db.facilities.find(f => combined.includes(f.code.toLowerCase()) || combined.includes(f.name.toLowerCase()) || combined.includes(f.zone.toLowerCase()));
+  if (matchedFac) {
+    document.getElementById("fFacility").value = String(matchedFac.id);
+    refreshPrevInspectionOptions();
+  }
+
+  // استخراج رقم المحضر
+  const repMatch = text.match(/(?:INSP[-_\s]?\d{4}[-_\s]?\d+|محضر(?:\s*رقم)?[:\s]*([A-Za-z0-9\-\/]+))/i);
+  const cleanName = file.name.replace(/\.[^.]+$/, "").toUpperCase();
+  document.getElementById("fReportNo").value = repMatch ? (repMatch[1] || repMatch[0]).replace(/\s+/g, "-") : (cleanName.includes("INSP") ? cleanName : `INSP-2026-${Math.floor(130 + Math.random()*80)}`);
+
+  // استخراج التاريخ YYYY-MM-DD
+  const dateMatch = text.match(/\b(202\d-\d{2}-\d{2})\b/);
+  if (dateMatch) document.getElementById("fDate").value = dateMatch[1];
+
+  // استخراج نوع التفتيش
+  if (/متابعة|follow-?up/i.test(combined)) document.getElementById("fType").value = "Follow-up";
+  else if (/شكوى|complaint/i.test(combined)) document.getElementById("fType").value = "Complaint";
+
+  // استخراج ملخص وملاحظة
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length) {
+    document.getElementById("fSummary").value = lines.slice(0, 2).join(" — ").slice(0, 180);
+    const capaLine = lines.find(l => /capa|ملاحظ|معايرة|تأهيل|critical|major|minor/i.test(l));
+    if (capaLine) {
+      document.getElementById("fCapaTitle").value = capaLine.slice(0, 140);
+      if (/critical|حرج/i.test(capaLine)) document.getElementById("fSeverity").value = "Critical";
+      else if (/major|رئيس/i.test(capaLine)) document.getElementById("fSeverity").value = "Major";
+    }
+  }
+
+  document.getElementById("fPath").value = `Archive/2026/Uploads/${file.name}`;
+  statusEl.textContent = text
+    ? `تم استخراج المسودة من (${file.name}) وربطها بالمحضر السابق — راجع ثم احفظ.`
+    : `تم تجهيز مسودة من اسم الملف (${file.name}) — أكمل النص يدويًا ثم احفظ.`;
+}
+
+function saveInspection(e) {
+  e.preventDefault();
+  const facility_id = Number(document.getElementById("fFacility").value);
+  const report_no = document.getElementById("fReportNo").value.trim();
+  if (db.inspections.some(i => i.report_no.toLowerCase() === report_no.toLowerCase())) {
+    alert("رقم المحضر موجود مسبقًا (قيد UNIQUE).");
+    return;
+  }
+
+  const linkPrev = document.getElementById("fLinkPrev").checked;
+  const prevVal = document.getElementById("fPrevInspection").value;
+  const parent_inspection_id = linkPrev && prevVal ? Number(prevVal) : null;
+
+  const newInspId = Date.now();
+  db.inspections.push({
+    id: newInspId,
+    facility_id,
+    parent_inspection_id,
+    report_no,
+    date: document.getElementById("fDate").value,
+    type: document.getElementById("fType").value,
+    summary: document.getElementById("fSummary").value.trim(),
+    source_text: document.getElementById("rawPreview").value,
+    source_filename: document.getElementById("docFile").files?.[0]?.name || "",
+    capa_plan_filename: document.getElementById("capaPlanFile").files?.[0]?.name || "",
+    capa_plan_text: document.getElementById("capaPlanPreview").value.trim(),
+    pdf_path: document.getElementById("fPath").value.trim()
+  });
+
+  const multiList = document.getElementById("fCapaList")?.value || "";
+  let capaTitles = multiList.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  if (!capaTitles.length) {
+    const single = document.getElementById("fCapaTitle").value.trim();
+    if (single) capaTitles = [single];
+  }
+  capaTitles.forEach((title, index) => {
+    db.capas.push({
+      id: Date.now() + index + 1,
+      inspection_id: newInspId,
+      title,
+      severity: document.getElementById("fSeverity").value,
+      due_date: document.getElementById("fDueDate").value || "",
+      status: "Open",
+      verification_note: "",
+      factory_plan_text: document.getElementById("capaPlanPreview").value.trim(),
+      factory_plan_filename: document.getElementById("capaPlanFile").files?.[0]?.name || "",
+      source: "Extracted/entered from inspection report; inspector review required"
+    });
+  });
+  saveDB();
+  closeDrawer("addDrawer");
+  e.target.reset();
+  render();
+  showToast(parent_inspection_id ? `تم الحفظ وربطه بالمحضر ${getInspectionReportNo(parent_inspection_id)}` : "تم حفظ المحضر");
+}
+
+function closeDrawer(id) { document.getElementById(id).style.display = "none"; }
+function exportJSON() {
+  // Export the current in-browser database as a portable backup file.
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = "facilities_inspections_backup_" + new Date().toISOString().slice(0,10) + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showToast("تم تنزيل النسخة الاحتياطية؛ احتفظ بها في مكان آمن");
+}
+function importJSON(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+      if (!imported || !Array.isArray(imported.facilities) ||
+          !Array.isArray(imported.inspections) || !Array.isArray(imported.capas)) {
+        throw new Error("ملف النسخة الاحتياطية لا يحتوي على بنية قاعدة البيانات المطلوبة.");
+      }
+      if (!confirm("سيتم استبدال البيانات الحالية بالنسخة المختارة. يُفضّل تنزيل نسخة احتياطية من البيانات الحالية أولًا. هل تريد المتابعة؟")) {
+        event.target.value = "";
+        return;
+      }
+      db = imported;
+      saveDB();
+      clearSelection();
+      render();
+      showToast("تم استعادة البيانات من النسخة الاحتياطية");
+    } catch (err) {
+      alert("تعذر استعادة الملف: " + (err.message || "ملف غير صالح"));
+    }
+    event.target.value = "";
+  };
+  reader.onerror = () => {
+    alert("تعذر قراءة الملف. حاول اختيار نسخة JSON أخرى.");
+    event.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+function addFacility() {
+  const name = prompt("اسم المصنع:"); if (!name || !name.trim()) return;
+  const code = prompt("كود داخلي مميز للمصنع (مثال F-001):"); if (!code || !code.trim()) return;
+  if (db.facilities.some(f => String(f.code).toLowerCase() === code.trim().toLowerCase())) { alert("الكود موجود بالفعل. اختر كودًا آخر."); return; }
+  const zone = prompt("المنطقة الصناعية:", "غير محددة") || "غير محددة";
+  const activity = prompt("النشاط:", "مستلزمات طبية") || "غير محدد";
+  const license = prompt("رقم الترخيص (اختياري):", "غير مسجل") || "غير مسجل";
+  const contact = prompt("جهة الاتصال (اختياري):", "") || "";
+  const phone = prompt("رقم الهاتف (اختياري):", "") || "";
+  db.facilities.push({id:Date.now(),code:code.trim(),name:name.trim(),zone,activity,license,contact,phone,status:"Active"});
+  saveDB(); render(); showToast("تمت إضافة المصنع");
+}
+function startRealRegister() {
+  if (!confirm("سيتم حذف بيانات العرض والمصانع والمحاضر الحالية من سجل التطبيق وبدء سجل فارغ. نزّل نسخة JSON أولًا إذا كانت هناك بيانات تريد الاحتفاظ بها. هل أنت متأكد؟")) return;
+  db = { facilities: [], inspections: [], capas: [] };
+  saveDB(); clearSelection(); render(); showToast("تم تجهيز سجل فارغ. أضف المصانع الحقيقية واحدًا واحدًا.");
+}
+
+async function extractCapaPlan(input) {
+  const file = input.files && input.files[0]; if (!file) return;
+  const status = document.getElementById("capaPlanStatus");
+  const preview = document.getElementById("capaPlanPreview");
+  try {
+    let text = "";
+    if (file.name.toLowerCase().endsWith(".txt")) text = await file.text();
+    else if (file.name.toLowerCase().endsWith(".pdf") && window.pdfjsLib) {
+      const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+      for (let n=1; n<=pdf.numPages; n++) { const page=await pdf.getPage(n); const content=await page.getTextContent(); text += content.items.map(x=>x.str).join(" ")+"\n"; }
+    } else text = "تعذر استخراج النص. قد يكون PDF مصورًا أو لا تتوفر مكتبة قراءة PDF. اكتب/الصق الخطة يدويًا في الخانة.";
+    preview.value = text;
+    status.textContent = `تم تحميل ${file.name}. راجع النص، ثم احفظ المحضر لربط الخطة به وبملاحظاته.`;
+  } catch(err) { status.textContent="حدث خطأ أثناء قراءة الملف؛ يمكنك إدخال النص يدويًا."; }
+}
+function deleteFacility(id) {
+  const f=db.facilities.find(x=>x.id===id); if(!f) return;
+  if(!confirm(`مسح المصنع «${f.name}» وكل المحاضر والملاحظات المرتبطة به؟ هذا الحذف نهائي من سجل التطبيق. نزّل نسخة احتياطية أولًا.`)) return;
+  const ids=new Set(db.inspections.filter(i=>i.facility_id===id).map(i=>i.id));
+  db.capas=db.capas.filter(c=>!ids.has(c.inspection_id));
+  db.inspections=db.inspections.filter(i=>i.facility_id!==id);
+  db.facilities=db.facilities.filter(x=>x.id!==id);
+  saveDB(); render(); showToast("تم مسح المصنع وسجلاته المرتبطة");
+}
+function deleteAllFacilities() {
+  if(!confirm("مسح جميع المصانع والمحاضر وملاحظات CAPA من البرنامج؟ لا يمكن التراجع إلا باستعادة نسخة JSON احتياطية.")) return;
+  db={facilities:[],inspections:[],capas:[]}; saveDB(); clearSelection(); render(); showToast("تم مسح جميع السجلات");
+}
+
+function resetDemo() {
+  if (!confirm("تحذير: هذا الزر يعيد بيانات العرض التجريبية ويمسح سجل العمل الحالي من التطبيق. نزّل نسخة JSON أولًا. هل تريد المتابعة؟")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  db = structuredClone(SEED_DATA);
+  clearSelection();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
